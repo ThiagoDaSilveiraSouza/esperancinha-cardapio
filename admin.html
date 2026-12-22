@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esperancinha — Painel administrativo (prévia)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#3d2b18;background:#f3ead2}
+header{background:#2b1c0e;color:#fbf4df;padding:20px 16px}
+header .in{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-family:Georgia,serif;font-size:24px;letter-spacing:1px;text-transform:uppercase}
+header p{font-size:13px;color:#d8c49a;margin-top:4px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 14px 60px}
+.card{background:#fbf4df;border:1px solid #cbb98f;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 8px 24px rgba(74,51,25,.10)}
+.card h2{font-family:Georgia,serif;color:#4a3319;font-size:20px;margin-bottom:6px}
+.card .sub{font-size:13px;color:#6d573a;line-height:1.55;margin-bottom:14px}
+.aviso{background:#fff3cd;border:1px solid #d9b45b;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;color:#6b4a00;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:700;color:#4a3319;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid #cbb98f;border-radius:11px;background:#fff;font:inherit;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#8a3b12;box-shadow:0 0 0 3px rgba(138,59,18,.15)}
+.grade{display:grid;gap:0 14px}
+@media(min-width:700px){.grade{grid-template-columns:1fr 1fr}.grade .larga{grid-column:1/-1}}
+button{font:inherit;cursor:pointer}
+.btn{background:#8a3b12;color:#fff;border:none;border-radius:12px;padding:13px 18px;font-weight:800;font-size:15px;transition:.2s}
+.btn:hover{background:#74300e;transform:translateY(-1px)}
+.btn.sec{background:#fff;color:#4a3319;border:1px solid #a98a5b}
+.btn.perigo{background:#fff;color:#a11;border:1px solid #d99}
+.btn.pequeno{padding:8px 13px;font-size:13px;border-radius:999px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#login{max-width:420px;margin:40px auto}
+#login .erro{color:#a11;font-size:13px;margin-top:10px;display:none}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.abas button{padding:10px 18px;border-radius:999px;border:1px solid #a98a5b;background:#fff;color:#4a3319;font-weight:700}
+.abas button.ativo{background:#8a3b12;color:#fff;border-color:#8a3b12}
+.produto{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #e3d3ac;border-radius:14px;padding:12px;margin-bottom:10px}
+.produto img{width:64px;height:64px;border-radius:11px;object-fit:cover;background:#d8c49a;flex:0 0 64px}
+.produto .info{flex:1;min-width:0}
+.produto h3{font-size:15px}
+.produto p{font-size:12.5px;color:#7a6a50;line-height:1.45;margin-top:3px}
+.produto .meta{font-size:12px;color:#8a3b12;font-weight:700;margin-top:5px}
+.produto.pausado{opacity:.55}
+.selo{display:inline-block;background:#eee;color:#555;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.selo.on{background:#e3f2e3;color:#256b29}
+.produto .botoes{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+@media(max-width:560px){.produto{flex-wrap:wrap}.produto .botoes{flex-direction:row;flex-wrap:wrap}}
+.categoria{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e3d3ac;border-radius:12px;padding:10px 12px;margin-bottom:9px}
+.categoria input{flex:1}
+.categoria .rotulo{flex:0 0 150px;width:auto}
+.contadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.contador{background:#fff;border:1px solid #e3d3ac;border-radius:14px;padding:16px;text-align:center}
+.contador b{display:block;font-size:30px;color:#8a3b12}
+.contador span{font-size:12.5px;color:#6d573a;line-height:1.4;display:block;margin-top:4px}
+.funil-linha{display:grid;grid-template-columns:170px 1fr 90px;gap:12px;align-items:center;margin-bottom:10px;font-size:14px}
+.barra-fundo{background:#e9dcbc;border-radius:999px;height:22px;overflow:hidden}
+.barra-valor{background:linear-gradient(90deg,#b45309,#8a3b12);height:100%;border-radius:999px;min-width:0;transition:width .5s}
+@media(max-width:560px){.funil-linha{grid-template-columns:110px 1fr 70px;font-size:12.5px}}
+.duas{display:grid;gap:18px}
+@media(min-width:760px){.duas{grid-template-columns:1fr 1fr}}
+ol.ranking{margin-left:20px;line-height:1.9;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e3d3ac;vertical-align:top}
+th{color:#4a3319}
+.vazio{color:#6d573a;font-style:italic;font-size:14px;padding:14px 0}
+.msg{font-size:13px;color:#256b29;font-weight:700;margin-top:12px;min-height:18px}
+.oculto{display:none!important}
+</style></head><body>
+<header><div class="in">
+<div><h1>Esperancinha · Admin</h1><p>Painel do dono — prévia local de apresentação</p></div>
+<button class="btn sec pequeno oculto" id="sair">Sair</button>
+</div></header>
+
+<main class="wrap">
+<section class="card" id="login">
+<h2>Acesso do dono</h2>
+<p class="sub">Demonstração para apresentação. A senha provisória está na nota de apresentação e deve ser trocada. Num site estático isto <strong>não é segurança real</strong>: qualquer pessoa com o arquivo consegue ver o código. A versão de verdade usa login no servidor (ver nota).</p>
+<label for="senha">Senha</label>
+<input id="senha" type="password" autocomplete="current-password" placeholder="Senha provisória">
+<p class="erro" id="erroLogin">Senha incorreta. Confira a nota de apresentação.</p>
+<div class="acoes"><button class="btn" id="entrar">Entrar</button></div>
+</section>
+
+<div id="painel" class="oculto">
+<nav class="abas">
+<button data-aba="produtos" class="ativo">Produtos</button>
+<button data-aba="categorias">Categorias</button>
+<button data-aba="relatorios">Relatórios</button>
+<button data-aba="publicar">Salvar e publicar</button>
+</nav>
+
+<section class="card" data-painel="produtos">
+<h2>Produtos do cardápio</h2>
+<p class="sub">Adicione, edite, pause ou remova itens. Produto pausado some do cardápio sem apagar o cadastro. As alterações valem neste navegador até exportar e publicar a configuração.</p>
+<div id="listaProdutos"></div>
+<h2 style="margin-top:24px" id="tituloForm">Adicionar produto</h2>
+<form id="formProduto">
+<input type="hidden" id="fId">
+<div class="grade">
+<div class="larga"><label for="fNome">Nome *</label><input id="fNome" required placeholder="Ex.: Refrigerante lata 350ml"></div>
+<div class="larga"><label for="fDesc">Descrição / acompanhamentos</label><textarea id="fDesc" rows="2" placeholder="Ex.: Arroz, feijão e batata frita"></textarea></div>
+<div><label for="fPreco">Preço (R$) *</label><input id="fPreco" required inputmode="decimal" placeholder="29,90"></div>
+<div><label for="fSecao">Categoria do cardápio</label><select id="fSecao"></select></div>
+<div><label for="fCat">Filtro</label><select id="fCat">
+<option value="frango">Frango</option><option value="carne">Carne</option>
+<option value="massa">Massa</option><option value="outro">Outro / bebida / sobremesa</option></select></div>
+<div><label for="fImg">Foto (URL ou caminho)</label><input id="fImg" placeholder="imagens/meu-prato.webp ou https://…"></div>
+</div>
+<div class="acoes">
+<button class="btn" type="submit" id="salvarProduto">Adicionar produto</button>
+<button class="btn sec oculto" type="button" id="cancelarEdicao">Cancelar edição</button>
+</div>
+<p class="msg" id="msgProdutos"></p>
+</form>
+</section>
+
+<section class="card oculto" data-painel="categorias">
+<h2>Categorias</h2>
+<p class="sub">Renomeie as seções do cardápio ou crie uma nova (ex.: Prato do dia). Categoria com produto dentro não pode ser removida — mova ou remova os produtos antes.</p>
+<div id="listaCategorias"></div>
+<label for="novaCategoria">Nova categoria</label>
+<input id="novaCategoria" placeholder="Ex.: Prato do dia">
+<div class="acoes"><button class="btn" id="adicionarCategoria">Adicionar categoria</button></div>
+<p class="msg" id="msgCategorias"></p>
+</section>
+
+<section class="card oculto" data-painel="relatorios">
+<h2>Movimentação do cardápio</h2>
+<p class="sub">Eventos registrados <strong>neste aparelho</strong>, para demonstração: acesso, produto visto, item no carrinho, sacola aberta e clique para finalizar no WhatsApp. Relatório de verdade, juntando todos os clientes, exige backend — desenho na nota de apresentação. Nenhum dado pessoal entra no relatório.</p>
+<div class="contadores" id="contadores"></div>
+<h2>Funil de pedido</h2>
+<p class="sub">De cada acesso, quantos chegam ao carrinho e ao WhatsApp.</p>
+<div id="funil"></div>
+<div class="duas" style="margin-top:20px">
+<div><h2>Mais vistos</h2><ol class="ranking" id="maisVistos"></ol></div>
+<div><h2>Mais colocados no carrinho</h2><ol class="ranking" id="maisAdicionados"></ol></div>
+</div>
+<h2 style="margin-top:22px">Eventos recentes</h2>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Quando</th><th>Evento</th><th>Produto</th><th>Qtd</th><th>Valor</th></tr></thead>
+<tbody id="tabelaEventos"></tbody></table></div>
+<div class="acoes">
+<button class="btn sec" id="exportarCsv">Exportar CSV</button>
+<button class="btn sec" id="gerarDemo">Gerar dados de demonstração</button>
+<button class="btn perigo" id="limparEventos">Limpar eventos</button>
+</div>
+<p class="msg" id="msgRelatorios"></p>
+</section>
+
+<section class="card oculto" data-painel="publicar">
+<h2>Salvar e publicar</h2>
+<div class="aviso"><strong>Como funciona nesta prévia:</strong> as alterações ficam salvas no navegador deste aparelho e o cardápio aberto no mesmo navegador já reflete pausas e edições. Para valer para todos os clientes, exporte a configuração e publique o arquivo junto do site — ou, na versão final, ligue o painel ao backend da casa e a publicação vira automática.</div>
+<div class="acoes">
+<button class="btn" id="exportarConfig">Exportar configuração (JSON)</button>
+<label class="btn sec" for="importarConfig" style="margin:0;display:inline-block">Importar configuração</label>
+<input id="importarConfig" type="file" accept="application/json,.json" class="oculto">
+<button class="btn perigo" id="restaurarPadrao">Restaurar cardápio original</button>
+</div>
+<p class="msg" id="msgPublicar"></p>
+</section>
+</div>
+</main>
+
+<script src="cardapio-dados.js"></script>
+<script>
+'use strict';
+/* Senha apenas de demonstração local. Site estático não protege segredo:
+   a versão real exige autenticação no servidor. Trocar antes de qualquer uso. */
+var SENHA_DEMO = 'esperancinha2026';
+var config = EsperancinhaDados.carregarConfig();
+
+function $(id) { return document.getElementById(id); }
+function esc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function brl(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+function slug(t) {
+  return 'secao-' + t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+function tituloSecao(id) {
+  var s = config.secoes.filter(function (x) { return x.id === id; })[0];
+  return s ? s.titulo + (s.precoLabel ? ' ' + s.precoLabel : '') : id;
+}
+function persistir(msgEl, texto) {
+  var ok = EsperancinhaDados.salvarConfig(config);
+  if (msgEl) msgEl.textContent = ok ? texto : 'Não consegui salvar neste navegador (armazenamento indisponível).';
+  return ok;
+}
+
+/* ---------- login de demonstração ---------- */
+function mostrarPainel() {
+  $('login').classList.add('oculto');
+  $('painel').classList.remove('oculto');
+  $('sair').classList.remove('oculto');
+  renderTudo();
+}
+$('entrar').addEventListener('click', function () {
+  if ($('senha').value === SENHA_DEMO) {
+    try { sessionStorage.setItem('esperancinha-admin', '1'); } catch (e) {}
+    $('erroLogin').style.display = 'none';
+    mostrarPainel();
+  } else {
+    $('erroLogin').style.display = 'block';
+  }
+});
+$('senha').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('entrar').click(); });
+$('sair').addEventListener('click', function () {
+  try { sessionStorage.removeItem('esperancinha-admin'); } catch (e) {}
+  location.reload();
+});
+try { if (sessionStorage.getItem('esperancinha-admin') === '1') mostrarPainel(); } catch (e) {}
+
+/* ---------- abas ---------- */
+document.querySelector('.abas').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-aba]'); if (!b) return;
+  document.querySelectorAll('.abas button').forEach(function (x) { x.classList.toggle('ativo', x === b); });
+  document.querySelectorAll('[data-painel]').forEach(function (p) {
+    p.classList.toggle('oculto', p.getAttribute('data-painel') !== b.getAttribute('data-aba'));
+  });
+  if (b.getAttribute('data-aba') === 'relatorios') renderRelatorios();
+});
+
+/* ---------- produtos ---------- */
+function renderProdutos() {
+  $('fSecao').innerHTML = config.secoes.map(function (s) {
+    return '<option value="' + esc(s.id) + '">' + esc(s.titulo + (s.precoLabel ? ' ' + s.precoLabel : '')) + '</option>';
+  }).join('');
+  if (!config.produtos.length) {
+    $('listaProdutos').innerHTML = '<p class="vazio">Nenhum produto cadastrado.</p>';
+    return;
+  }
+  $('listaProdutos').innerHTML = config.produtos.map(function (p) {
+    return '<article class="produto' + (p.pausado ? ' pausado' : '') + '">'
+      + '<img src="' + esc(p.img || '') + '" alt="">'
+      + '<div class="info"><h3>' + esc(p.nome)
+      + (p.pausado ? '<span class="selo">pausado</span>' : '<span class="selo on">no cardápio</span>') + '</h3>'
+      + '<p>' + esc(p.desc || '') + '</p>'
+      + '<p class="meta">' + brl(p.preco) + ' · ' + esc(tituloSecao(p.secao)) + '</p></div>'
+      + '<div class="botoes">'
+      + '<button class="btn sec pequeno" data-editar="' + esc(p.id) + '">Editar</button>'
+      + '<button class="btn sec pequeno" data-pausar="' + esc(p.id) + '">' + (p.pausado ? 'Reativar' : 'Pausar') + '</button>'
+      + '<button class="btn perigo pequeno" data-remover="' + esc(p.id) + '">Remover</button>'
+      + '</div></article>';
+  }).join('');
+}
+
+function limparForm() {
+  $('formProduto').reset();
+  $('fId').value = '';
+  $('tituloForm').textContent = 'Adicionar produto';
+  $('salvarProduto').textContent = 'Adicionar produto';
+  $('cancelarEdicao').classList.add('oculto');
+}
+
+$('listaProdutos').addEventListener('click', function (e) {
+  var editar = e.target.closest('[data-editar]');
+  var pausar = e.target.closest('[data-pausar]');
+  var remover = e.target.closest('[data-remover]');
+  if (editar) {
+    var p = config.produtos.filter(function (x) { return x.id === editar.getAttribute('data-editar'); })[0];
+    if (!p) return;
+    $('fId').value = p.id;
+    $('fNome').value = p.nome;
+    $('fDesc').value = p.desc || '';
+    $('fPreco').value = String(p.preco).replace('.', ',');
+    $('fSecao').value = p.secao;
+    $('fCat').value = p.cat || 'outro';
+    $('fImg').value = p.img || '';
+    $('tituloForm').textContent = 'Editar produto';
+    $('salvarProduto').textContent = 'Salvar alterações';
+    $('cancelarEdicao').classList.remove('oculto');
+    $('fNome').focus();
+  }
+  if (pausar) {
+    var alvo = config.produtos.filter(function (x) { return x.id === pausar.getAttribute('data-pausar'); })[0];
+    if (!alvo) return;
+    alvo.pausado = !alvo.pausado;
+    persistir($('msgProdutos'), alvo.pausado
+      ? '"' + alvo.nome + '" pausado: saiu do cardápio neste navegador.'
+      : '"' + alvo.nome + '" reativado no cardápio.');
+    renderProdutos();
+  }
+  if (remover) {
+    var vitima = config.produtos.filter(function (x) { return x.id === remover.getAttribute('data-remover'); })[0];
+    if (!vitima) return;
+    if (!confirm('Remover "' + vitima.nome + '" de vez? Para tirar só por hoje, use Pausar.')) return;
+    config.produtos = config.produtos.filter(function (x) { return x.id !== vitima.id; });
+    persistir($('msgProdutos'), '"' + vitima.nome + '" removido.');
+    limparForm();
+    renderProdutos();
+  }
+});
+
+$('cancelarEdicao').addEventListener('click', limparForm);
+
+$('formProduto').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var preco = parseFloat($('fPreco').value.replace(/\./g, '').replace(',', '.'));
+  if (!isFinite(preco) || preco < 0) {
+    $('msgProdutos').textContent = 'Preço inválido. Use algo como 29,90.';
+    return;
+  }
+  var dados = {
+    nome: $('fNome').value.trim(),
+    desc: $('fDesc').value.trim(),
+    preco: Math.round(preco * 100) / 100,
+    secao: $('fSecao').value,
+    cat: $('fCat').value,
+    img: $('fImg').value.trim()
+  };
+  var id = $('fId').value;
+  if (id) {
+    var p = config.produtos.filter(function (x) { return x.id === id; })[0];
+    if (p) Object.assign(p, dados);
+    persistir($('msgProdutos'), '"' + dados.nome + '" atualizado.');
+  } else {
+    dados.id = 'p' + Date.now().toString(36);
+    dados.pausado = false;
+    config.produtos.push(dados);
+    persistir($('msgProdutos'), '"' + dados.nome + '" adicionado ao cardápio.');
+  }
+  limparForm();
+  renderProdutos();
+});
+
+/* ---------- categorias ---------- */
+function renderCategorias() {
+  $('listaCategorias').innerHTML = config.secoes.map(function (s) {
+    var qtd = config.produtos.filter(function (p) { return p.secao === s.id; }).length;
+    return '<div class="categoria">'
+      + '<input value="' + esc(s.titulo) + '" data-cat-titulo="' + esc(s.id) + '" aria-label="Nome da categoria">'
+      + '<input class="rotulo" value="' + esc(s.precoLabel || '') + '" data-cat-rotulo="' + esc(s.id) + '" placeholder="Rótulo (ex.: R$ 29,90)" aria-label="Rótulo da categoria">'
+      + '<span class="selo">' + qtd + (qtd === 1 ? ' produto' : ' produtos') + '</span>'
+      + '<button class="btn perigo pequeno" data-cat-remover="' + esc(s.id) + '">Remover</button>'
+      + '</div>';
+  }).join('');
+}
+
+$('listaCategorias').addEventListener('change', function (e) {
+  var titulo = e.target.closest('[data-cat-titulo]');
+  var rotulo = e.target.closest('[data-cat-rotulo]');
+  var alvo = titulo || rotulo;
+  if (!alvo) return;
+  var id = alvo.getAttribute(titulo ? 'data-cat-titulo' : 'data-cat-rotulo');
+  var secao = config.secoes.filter(function (s) { return s.id === id; })[0];
+  if (!secao) return;
+  if (titulo) secao.titulo = titulo.value.trim() || secao.titulo;
+  if (rotulo) secao.precoLabel = rotulo.value.trim();
+  persistir($('msgCategorias'), 'Categoria atualizada.');
+  renderProdutos();
+});
+
+$('listaCategorias').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-cat-remover]'); if (!b) return;
+  var id = b.getAttribute('data-cat-remover');
+  var qtd = config.produtos.filter(function (p) { return p.secao === id; }).length;
+  if (qtd) {
+    $('msgCategorias').textContent = 'Essa categoria tem ' + qtd + ' produto(s). Mova ou remova os produtos antes.';
+    return;
+  }
+  config.secoes = config.secoes.filter(function (s) { return s.id !== id; });
+  persistir($('msgCategorias'), 'Categoria removida.');
+  renderCategorias();
+  renderProdutos();
+});
+
+$('adicionarCategoria').addEventListener('click', function () {
+  var nome = $('novaCategoria').value.trim();
+  if (!nome) { $('msgCategorias').textContent = 'Escreva o nome da categoria.'; return; }
+  var id = slug(nome);
+  if (config.secoes.some(function (s) { return s.id === id; })) id += '-' + Date.now().toString(36);
+  config.secoes.push({ id: id, titulo: nome, precoLabel: '' });
+  $('novaCategoria').value = '';
+  persistir($('msgCategorias'), 'Categoria "' + nome + '" criada. Adicione produtos nela na aba Produtos.');
+  renderCategorias();
+  renderProdutos();
+});
+
+/* ---------- relatórios ---------- */
+var ROTULOS_EVENTO = {
+  acesso: 'Acesso ao cardápio',
+  visualizou_produto: 'Viu produto',
+  adicionou_carrinho: 'Colocou no carrinho',
+  abriu_sacola: 'Abriu a sacola',
+  finalizou_whatsapp: 'Finalizou no WhatsApp'
+};
+
+function contarPor(eventos, tipo) {
+  return eventos.filter(function (e) { return e.tipo === tipo; }).length;
+}
+function ranking(eventos, tipo) {
+  var mapa = {};
+  eventos.forEach(function (e) {
+    if (e.tipo !== tipo || !e.produtoNome) return;
+    mapa[e.produtoNome] = (mapa[e.produtoNome] || 0) + (e.qtd || 1);
+  });
+  return Object.keys(mapa).map(function (nome) { return { nome: nome, total: mapa[nome] }; })
+    .sort(function (a, b) { return b.total - a.total; }).slice(0, 5);
+}
+function listaRanking(itens) {
+  if (!itens.length) return '<li class="vazio">Sem dados ainda.</li>';
+  return itens.map(function (i) { return '<li>' + esc(i.nome) + ' — <strong>' + i.total + '</strong></li>'; }).join('');
+}
+
+function renderRelatorios() {
+  var eventos = EsperancinhaDados.carregarEventos();
+  var acessos = contarPor(eventos, 'acesso');
+  var vistos = contarPor(eventos, 'visualizou_produto');
+  var carrinhos = contarPor(eventos, 'adicionou_carrinho');
+  var sacolas = contarPor(eventos, 'abriu_sacola');
+  var whats = contarPor(eventos, 'finalizou_whatsapp');
+  var valorWhats = eventos.filter(function (e) { return e.tipo === 'finalizou_whatsapp'; })
+    .reduce(function (soma, e) { return soma + (e.valor || 0); }, 0);
+
+  $('contadores').innerHTML = [
+    [acessos, 'acessos ao cardápio'],
+    [vistos, 'produtos visualizados'],
+    [carrinhos, 'itens colocados no carrinho'],
+    [whats, 'pedidos enviados ao WhatsApp'],
+    [brl(valorWhats), 'valor nos pedidos do WhatsApp*']
+  ].map(function (c) {
+    return '<div class="contador"><b>' + c[0] + '</b><span>' + c[1] + '</span></div>';
+  }).join('')
+    + '<p class="sub" style="grid-column:1/-1;margin:0">* Valor dos itens no clique de finalizar. Confirmação e pagamento acontecem na conversa do WhatsApp, fora da página.</p>';
+
+  var etapas = [
+    ['Acessou o cardápio', acessos],
+    ['Colocou no carrinho', carrinhos],
+    ['Abriu a sacola', sacolas],
+    ['Finalizou no WhatsApp', whats]
+  ];
+  var maior = Math.max.apply(null, etapas.map(function (e) { return e[1]; }).concat([1]));
+  $('funil').innerHTML = etapas.map(function (e) {
+    var pctAcessos = acessos ? Math.round(e[1] / acessos * 100) : 0;
+    return '<div class="funil-linha"><span>' + e[0] + '</span>'
+      + '<span class="barra-fundo"><span class="barra-valor" style="display:block;width:' + Math.round(e[1] / maior * 100) + '%"></span></span>'
+      + '<span><strong>' + e[1] + '</strong> (' + pctAcessos + '%)</span></div>';
+  }).join('');
+
+  $('maisVistos').innerHTML = listaRanking(ranking(eventos, 'visualizou_produto'));
+  $('maisAdicionados').innerHTML = listaRanking(ranking(eventos, 'adicionou_carrinho'));
+
+  var recentes = eventos.slice(-30).reverse();
+  $('tabelaEventos').innerHTML = recentes.length ? recentes.map(function (e) {
+    var quando = new Date(e.ts).toLocaleString('pt-BR');
+    return '<tr><td>' + esc(quando) + (e.demo ? ' <span class="selo">demo</span>' : '') + '</td>'
+      + '<td>' + esc(ROTULOS_EVENTO[e.tipo] || e.tipo) + '</td>'
+      + '<td>' + esc(e.produtoNome || '—') + '</td>'
+      + '<td>' + (e.qtd == null ? '—' : e.qtd) + '</td>'
+      + '<td>' + (e.valor == null ? '—' : brl(e.valor)) + '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="vazio">Nenhum evento ainda. Abra o cardápio neste navegador, monte um pedido de teste e volte aqui — ou gere dados de demonstração.</td></tr>';
+}
+
+function baixar(nome, conteudo, tipo) {
+  var blob = new Blob([conteudo], { type: tipo });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nome;
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+$('exportarCsv').addEventListener('click', function () {
+  var eventos = EsperancinhaDados.carregarEventos();
+  var linhas = ['data_hora;evento;produto;quantidade;valor;demonstracao'];
+  eventos.forEach(function (e) {
+    linhas.push([e.ts, ROTULOS_EVENTO[e.tipo] || e.tipo, (e.produtoNome || '').replace(/;/g, ','),
+      e.qtd == null ? '' : e.qtd,
+      e.valor == null ? '' : String(e.valor).replace('.', ','),
+      e.demo ? 'sim' : 'nao'].join(';'));
+  });
+  baixar('relatorio-esperancinha.csv', '\uFEFF' + linhas.join('\n'), 'text/csv;charset=utf-8');
+  $('msgRelatorios').textContent = 'CSV exportado com ' + eventos.length + ' evento(s).';
+});
+
+$('gerarDemo').addEventListener('click', function () {
+  var ativos = config.produtos.filter(function (p) { return !p.pausado; });
+  if (!ativos.length) { $('msgRelatorios').textContent = 'Sem produto ativo para gerar demonstração.'; return; }
+  for (var i = 0; i < 24; i++) EsperancinhaDados.registrarEvento('acesso', { demo: true });
+  ativos.forEach(function (p, idx) {
+    var vistos = 3 + ((idx * 7) % 11);
+    var adds = 1 + ((idx * 5) % 7);
+    for (var v = 0; v < vistos; v++) {
+      EsperancinhaDados.registrarEvento('visualizou_produto', { produtoId: p.id, produtoNome: p.nome, demo: true });
+    }
+    for (var a = 0; a < adds; a++) {
+      EsperancinhaDados.registrarEvento('adicionou_carrinho', { produtoId: p.id, produtoNome: p.nome, qtd: 1, valor: p.preco, demo: true });
+    }
+  });
+  for (var s = 0; s < 9; s++) EsperancinhaDados.registrarEvento('abriu_sacola', { valor: 59.80, demo: true });
+  for (var w = 0; w < 6; w++) EsperancinhaDados.registrarEvento('finalizou_whatsapp', { qtd: 2, valor: 59.80, demo: true });
+  renderRelatorios();
+  $('msgRelatorios').textContent = 'Dados de demonstração gerados e marcados como "demo". Limpe antes de medir de verdade.';
+});
+
+$('limparEventos').addEventListener('click', function () {
+  if (!confirm('Apagar todos os eventos registrados neste aparelho?')) return;
+  EsperancinhaDados.limparEventos();
+  renderRelatorios();
+  $('msgRelatorios').textContent = 'Eventos apagados.';
+});
+
+/* ---------- salvar e publicar ---------- */
+$('exportarConfig').addEventListener('click', function () {
+  baixar('cardapio-config.json', JSON.stringify(config, null, 2), 'application/json');
+  $('msgPublicar').textContent = 'Configuração exportada. Publique este arquivo junto do site para valer para todos.';
+});
+
+$('importarConfig').addEventListener('change', function () {
+  var arquivo = this.files && this.files[0];
+  if (!arquivo) return;
+  var leitor = new FileReader();
+  leitor.onload = function () {
+    try {
+      var importada = JSON.parse(leitor.result);
+      if (!EsperancinhaDados.configValida(importada)) throw new Error('formato');
+      config = importada;
+      persistir($('msgPublicar'), 'Configuração importada e salva neste navegador.');
+      renderTudo();
+    } catch (e) {
+      $('msgPublicar').textContent = 'Arquivo inválido: não é uma configuração do cardápio.';
+    }
+  };
+  leitor.readAsText(arquivo);
+  this.value = '';
+});
+
+$('restaurarPadrao').addEventListener('click', function () {
+  if (!confirm('Voltar ao cardápio original de 9 pratos? As edições deste navegador serão apagadas.')) return;
+  config = EsperancinhaDados.restaurarPadrao();
+  $('msgPublicar').textContent = 'Cardápio original restaurado.';
+  renderTudo();
+});
+
+function renderTudo() {
+  renderProdutos();
+  renderCategorias();
+  renderRelatorios();
+}
+</script>
+</body></html>
