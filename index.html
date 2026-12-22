@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Esperancinha Restaurante — Cardápio de Almoço</title>
+<title>Esperancinha Restaurante — Cardápio de Almoço (Supabase)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#3d2b18;background:#f3ead2}
@@ -118,7 +118,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;colo
 .obs-item{font-size:12px;color:#8a3b12;font-weight:600;margin-top:3px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header class="capa"><img src="imagens/hero-casa.webp" alt="Prato servido no Esperancinha Bar e Restaurante"></header>
+<header class="capa"><img src="../imagens/hero-casa.webp" alt="Prato servido no Esperancinha Bar e Restaurante"></header>
 <div class="loja"><div class="loja-card">
 <div class="logo"><div><b>E</b><br><span>desde 1966</span></div></div>
 <div><h1>Esperancinha</h1><span class="desde">Bar e Restaurante · desde 1966</span>
@@ -132,7 +132,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;colo
 <div class="info"><p><strong>Av. Lúcio Meira, 531 — Várzea, Teresópolis/RJ</strong></p>
 <p>Instagram <a href="https://www.instagram.com/esperancinhabar" target="_blank" rel="noopener">@esperancinhabar</a></p>
 <div class="qr"><div class="caixa"><span>QR CODE</span></div><p>Placeholder para apresentação — o QR final aponta para este cardápio</p></div></div>
-<p class="previa">Prévia de apresentação · pratos e preços do cardápio impresso da casa<br>Fotos dos pratos são ilustrativas nesta prévia e serão substituídas por fotos reais da casa.</p></main>
+<p class="previa">Versão Supabase (não publicada) · pratos e preços do cardápio impresso da casa<br>Fotos dos pratos são ilustrativas nesta prévia e serão substituídas por fotos reais da casa.</p></main>
 
 <div class="sacola-barra" id="sacolaBarra"><button id="verSacola"><span class="itens" id="sacolaItens">0</span><span>Ver sacola</span><span id="sacolaTotal">R$ 0,00</span></button></div>
 <div class="fundo" id="fundo"></div>
@@ -179,6 +179,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;colo
 </div></div>
 
 <script src="cardapio-dados.js"></script>
+<script src="supabase-config.js"></script>
+<script src="cardapio-dados-supabase.js"></script>
 <script>
 var WHATS='5521984444046';
 var CONFIG=EsperancinhaDados.carregarConfig();
@@ -341,11 +343,17 @@ try{localStorage.removeItem('esperancinha-cliente-v1');}catch(e){}
 CAMPOS_CLIENTE.forEach(function(id){document.getElementById(id).value='';});
 document.getElementById('dadosSalvos').style.display='none';});
 carregarCliente();
+EsperancinhaDados.inicializar().then(function(resultado){
+CONFIG=resultado.config;
+pratos=CONFIG.produtos.filter(function(p){return !p.pausado;});
 montarChips();
 evento('acesso');
+render();
+});
 document.getElementById('finalizar').addEventListener('click',function(){
 if(!totais().itens)return;salvarCliente();
 evento('finalizou_whatsapp',null,{qtd:totais().itens,valor:totais().total});
 window.open('https://wa.me/'+WHATS+'?text='+encodeURIComponent(mensagemPedido()),'_blank','noopener');});
+montarChips();
 render();
 </script></body></html>

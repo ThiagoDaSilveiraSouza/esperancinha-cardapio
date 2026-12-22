@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Esperancinha — Painel administrativo (prévia)</title>
+<title>Esperancinha — Painel administrativo (Supabase)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#3d2b18;background:#f3ead2}
@@ -63,17 +63,19 @@ th{color:#4a3319}
 .oculto{display:none!important}
 </style></head><body>
 <header><div class="in">
-<div><h1>Esperancinha · Admin</h1><p>Painel do dono — prévia local de apresentação</p></div>
+<div><h1>Esperancinha · Admin</h1><p>Painel do dono — versão Supabase (não publicada)</p></div>
 <button class="btn sec pequeno oculto" id="sair">Sair</button>
 </div></header>
 
 <main class="wrap">
 <section class="card" id="login">
 <h2>Acesso do dono</h2>
-<p class="sub">Demonstração para apresentação. A senha provisória está na nota de apresentação e deve ser trocada. Num site estático isto <strong>não é segurança real</strong>: qualquer pessoa com o arquivo consegue ver o código. A versão de verdade usa login no servidor (ver nota).</p>
+<p class="sub" id="loginTexto">Entre com o e-mail e a senha do dono cadastrados no Supabase. A senha fica no servidor de autenticação, não nesta página.</p>
+<div id="campoEmail"><label for="email">E-mail do dono</label>
+<input id="email" type="email" autocomplete="username" placeholder="dono@restaurante.com.br"></div>
 <label for="senha">Senha</label>
-<input id="senha" type="password" autocomplete="current-password" placeholder="Senha provisória">
-<p class="erro" id="erroLogin">Senha incorreta. Confira a nota de apresentação.</p>
+<input id="senha" type="password" autocomplete="current-password" placeholder="Senha do dono">
+<p class="erro" id="erroLogin"></p>
 <div class="acoes"><button class="btn" id="entrar">Entrar</button></div>
 </section>
 
@@ -87,7 +89,7 @@ th{color:#4a3319}
 
 <section class="card" data-painel="produtos">
 <h2>Produtos do cardápio</h2>
-<p class="sub">Adicione, edite, pause ou remova itens. Produto pausado some do cardápio sem apagar o cadastro. As alterações valem neste navegador até exportar e publicar a configuração.</p>
+<p class="sub">Adicione, edite, pause ou remova itens. Produto pausado some do cardápio sem apagar o cadastro. Com Supabase configurado, as alterações gravam no banco e valem para todos os clientes. Sem config, valem só neste navegador.</p>
 <div id="listaProdutos"></div>
 <h2 style="margin-top:24px" id="tituloForm">Adicionar produto</h2>
 <form id="formProduto">
@@ -122,7 +124,7 @@ th{color:#4a3319}
 
 <section class="card oculto" data-painel="relatorios">
 <h2>Movimentação do cardápio</h2>
-<p class="sub">Eventos registrados <strong>neste aparelho</strong>, para demonstração: acesso, produto visto, item no carrinho, sacola aberta e clique para finalizar no WhatsApp. Relatório de verdade, juntando todos os clientes, exige backend — desenho na nota de apresentação. Nenhum dado pessoal entra no relatório.</p>
+<p class="sub" id="relatoriosTexto">Eventos do cardápio: acesso, produto visto, item no carrinho, sacola aberta e clique para finalizar no WhatsApp. Nenhum dado pessoal entra no relatório.</p>
 <div class="contadores" id="contadores"></div>
 <h2>Funil de pedido</h2>
 <p class="sub">De cada acesso, quantos chegam ao carrinho e ao WhatsApp.</p>
@@ -145,7 +147,7 @@ th{color:#4a3319}
 
 <section class="card oculto" data-painel="publicar">
 <h2>Salvar e publicar</h2>
-<div class="aviso"><strong>Como funciona nesta prévia:</strong> as alterações ficam salvas no navegador deste aparelho e o cardápio aberto no mesmo navegador já reflete pausas e edições. Para valer para todos os clientes, exporte a configuração e publique o arquivo junto do site — ou, na versão final, ligue o painel ao backend da casa e a publicação vira automática.</div>
+<div class="aviso" id="publicarTexto"><strong>Como funciona:</strong> com o Supabase configurado, salvar no painel já publica para todos os clientes, sem exportar arquivo. O JSON abaixo continua servindo como cópia de segurança e para importar um cardápio pronto.</div>
 <div class="acoes">
 <button class="btn" id="exportarConfig">Exportar configuração (JSON)</button>
 <label class="btn sec" for="importarConfig" style="margin:0;display:inline-block">Importar configuração</label>
@@ -158,6 +160,8 @@ th{color:#4a3319}
 </main>
 
 <script src="cardapio-dados.js"></script>
+<script src="supabase-config.js"></script>
+<script src="cardapio-dados-supabase.js"></script>
 <script>
 'use strict';
 /* Senha apenas de demonstração local. Site estático não protege segredo:
@@ -181,9 +185,18 @@ function tituloSecao(id) {
   return s ? s.titulo + (s.precoLabel ? ' ' + s.precoLabel : '') : id;
 }
 function persistir(msgEl, texto) {
-  var ok = EsperancinhaDados.salvarConfig(config);
-  if (msgEl) msgEl.textContent = ok ? texto : 'Não consegui salvar neste navegador (armazenamento indisponível).';
-  return ok;
+  if (msgEl) msgEl.textContent = 'Salvando…';
+  return EsperancinhaDados.salvarConfig(config).then(function (resultado) {
+    if (resultado && resultado.config) config = resultado.config;
+    if (msgEl) msgEl.textContent = texto;
+    renderTudo();
+    return true;
+  }).catch(function (erro) {
+    if (msgEl) msgEl.textContent = 'Não consegui salvar: ' + erro.message;
+    return EsperancinhaDados.inicializar({ admin: true }).then(function (r) {
+      config = r.config; renderTudo(); return false;
+    });
+  });
 }
 
 /* ---------- login de demonstração ---------- */
@@ -193,21 +206,50 @@ function mostrarPainel() {
   $('sair').classList.remove('oculto');
   renderTudo();
 }
+function erroLogin(texto) {
+  $('erroLogin').textContent = texto;
+  $('erroLogin').style.display = texto ? 'block' : 'none';
+}
 $('entrar').addEventListener('click', function () {
+  erroLogin('');
+  if (EsperancinhaDados.configurado()) {
+    $('entrar').disabled = true;
+    EsperancinhaDados.login($('email').value, $('senha').value)
+      .then(function () { return EsperancinhaDados.inicializar({ admin: true }); })
+      .then(function (resultado) {
+        config = resultado.config;
+        if (resultado.fonte !== 'supabase') {
+          throw new Error('Entrei, mas não consegui ler o banco. Confira a conexão e tente de novo.');
+        }
+        mostrarPainel();
+      })
+      .catch(function (erro) { erroLogin(erro.message); })
+      .then(function () { $('entrar').disabled = false; });
+    return;
+  }
+  // Fallback local (Supabase não configurado): senha de demonstração,
+  // sem segurança real. Some da tela quando o Supabase entra.
   if ($('senha').value === SENHA_DEMO) {
     try { sessionStorage.setItem('esperancinha-admin', '1'); } catch (e) {}
-    $('erroLogin').style.display = 'none';
     mostrarPainel();
   } else {
-    $('erroLogin').style.display = 'block';
+    erroLogin('Senha incorreta.');
   }
 });
 $('senha').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('entrar').click(); });
 $('sair').addEventListener('click', function () {
   try { sessionStorage.removeItem('esperancinha-admin'); } catch (e) {}
-  location.reload();
+  EsperancinhaDados.logout().then(function () { location.reload(); });
 });
-try { if (sessionStorage.getItem('esperancinha-admin') === '1') mostrarPainel(); } catch (e) {}
+if (!EsperancinhaDados.configurado()) {
+  $('campoEmail').classList.add('oculto');
+  $('loginTexto').innerHTML = 'Supabase ainda não configurado: modo local de demonstração, alterações só neste aparelho. Preencha o supabase-config.js para ligar o login do dono e o banco.';
+  try { if (sessionStorage.getItem('esperancinha-admin') === '1') mostrarPainel(); } catch (e) {}
+} else if (EsperancinhaDados.sessaoAtual()) {
+  EsperancinhaDados.inicializar({ admin: true }).then(function (resultado) {
+    if (resultado.fonte === 'supabase') { config = resultado.config; mostrarPainel(); }
+  });
+}
 
 /* ---------- abas ---------- */
 document.querySelector('.abas').addEventListener('click', function (e) {
@@ -402,7 +444,12 @@ function listaRanking(itens) {
 }
 
 function renderRelatorios() {
-  var eventos = EsperancinhaDados.carregarEventos();
+  EsperancinhaDados.carregarEventosRemotos()
+    .then(function (eventos) { desenharRelatorios(eventos); })
+    .catch(function () { desenharRelatorios(EsperancinhaDados.carregarEventos()); });
+}
+
+function desenharRelatorios(eventos) {
   var acessos = contarPor(eventos, 'acesso');
   var vistos = contarPor(eventos, 'visualizou_produto');
   var carrinhos = contarPor(eventos, 'adicionou_carrinho');
@@ -460,7 +507,12 @@ function baixar(nome, conteudo, tipo) {
 }
 
 $('exportarCsv').addEventListener('click', function () {
-  var eventos = EsperancinhaDados.carregarEventos();
+  EsperancinhaDados.carregarEventosRemotos()
+    .catch(function () { return EsperancinhaDados.carregarEventos(); })
+    .then(function (eventos) { exportarCsv(eventos); });
+});
+
+function exportarCsv(eventos) {
   var linhas = ['data_hora;evento;produto;quantidade;valor;demonstracao'];
   eventos.forEach(function (e) {
     linhas.push([e.ts, ROTULOS_EVENTO[e.tipo] || e.tipo, (e.produtoNome || '').replace(/;/g, ','),
@@ -470,7 +522,7 @@ $('exportarCsv').addEventListener('click', function () {
   });
   baixar('relatorio-esperancinha.csv', '\uFEFF' + linhas.join('\n'), 'text/csv;charset=utf-8');
   $('msgRelatorios').textContent = 'CSV exportado com ' + eventos.length + ' evento(s).';
-});
+}
 
 $('gerarDemo').addEventListener('click', function () {
   var ativos = config.produtos.filter(function (p) { return !p.pausado; });
@@ -488,15 +540,18 @@ $('gerarDemo').addEventListener('click', function () {
   });
   for (var s = 0; s < 9; s++) EsperancinhaDados.registrarEvento('abriu_sacola', { valor: 59.80, demo: true });
   for (var w = 0; w < 6; w++) EsperancinhaDados.registrarEvento('finalizou_whatsapp', { qtd: 2, valor: 59.80, demo: true });
-  renderRelatorios();
+  EsperancinhaDados.flushEventos().then(function () { renderRelatorios(); });
   $('msgRelatorios').textContent = 'Dados de demonstração gerados e marcados como "demo". Limpe antes de medir de verdade.';
 });
 
 $('limparEventos').addEventListener('click', function () {
-  if (!confirm('Apagar todos os eventos registrados neste aparelho?')) return;
-  EsperancinhaDados.limparEventos();
-  renderRelatorios();
-  $('msgRelatorios').textContent = 'Eventos apagados.';
+  if (!confirm('Apagar todos os eventos do relatório?')) return;
+  EsperancinhaDados.limparEventos().then(function () {
+    renderRelatorios();
+    $('msgRelatorios').textContent = 'Eventos apagados.';
+  }).catch(function (erro) {
+    $('msgRelatorios').textContent = 'Não consegui apagar: ' + erro.message;
+  });
 });
 
 /* ---------- salvar e publicar ---------- */
@@ -525,6 +580,10 @@ $('importarConfig').addEventListener('change', function () {
 });
 
 $('restaurarPadrao').addEventListener('click', function () {
+  if (EsperancinhaDados.configurado() && EsperancinhaDados.fonte() === 'supabase') {
+    $('msgPublicar').textContent = 'No modo Supabase este botão não apaga o banco. Para voltar ao original, importe o JSON do cardápio original ou ajuste os produtos na aba Produtos.';
+    return;
+  }
   if (!confirm('Voltar ao cardápio original de 9 pratos? As edições deste navegador serão apagadas.')) return;
   config = EsperancinhaDados.restaurarPadrao();
   $('msgPublicar').textContent = 'Cardápio original restaurado.';
